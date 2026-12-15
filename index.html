@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#041f1b">
+<meta name="description" content="রাঙামাটির পাহাড়ে বিজয়ের আলো। স্মৃতিসৌধে ফুল দিন, সূর্যের রশ্মিতে লুকানো ৫৫টি বছর পড়ুন।">
+<title>পাহাড়ে বিজয়ের আলো · RMSTU · বিজয় দিবস ২০২৬</title>
+<style>
+  * { box-sizing: border-box }
+  :root {
+    color-scheme: dark;
+    --gold: #f6cf80; --paper: #fff1ce;
+    font-family: "Noto Sans Bengali", "Kohinoor Bangla", "Nirmala UI", FreeSans, sans-serif;
+  }
+  body {
+    display: grid; place-items: center; min-height: 100vh; min-height: 100dvh;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); margin: 0;
+    background: radial-gradient(ellipse at 50% 36%, #15513d, #062e27 53%, #021814);
+    color: var(--paper); font-size: 16px;
+  }
+  main { width: min(100vw, 75vh - 66px); width: min(100vw, 75dvh - 66px); min-width: 240px }
+  #art {
+    position: relative; aspect-ratio: 3/4; overflow: hidden;
+    box-shadow: 0 13px 56px #001813aa; touch-action: manipulation; cursor: pointer;
+  }
+  video, #fallback, #tribute { position: absolute; inset: 0; width: 100%; height: 100% }
+  #tribute { pointer-events: none }
+  video, #fallback { object-fit: contain }
+  .bar { display: flex; align-items: center; justify-content: space-evenly; height: 66px; gap: 2px }
+  button, .download {
+    color: var(--paper); display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+    padding: 7px 9px; min-height: 44px; min-width: 40px; cursor: pointer; background: transparent;
+    border: 0; border-radius: 7px; font: inherit; font-size: 16px; white-space: nowrap;
+    text-decoration: none; touch-action: manipulation;
+  }
+  button svg, .download svg {
+    flex: none; color: var(--gold); fill: none; width: 21px; height: 21px; stroke: currentColor;
+    stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round;
+  }
+  button:hover, button:focus-visible { background: #f5e7bc12; color: white }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px }
+  button:disabled { opacity: .34; cursor: default }
+  button[aria-pressed=true] { background: #e5b1561a; color: var(--gold) }
+  #sound[aria-pressed=true] #silent { display: none }
+  #art.exploring { touch-action: none; cursor: crosshair }
+  #reader { gap: 4px }
+  .timeline { flex: 1; display: grid; align-items: center; min-width: 0; text-align: center }
+  output { display: flex; gap: 12px; justify-content: center; align-items: center; color: var(--gold);
+           line-height: 1.4; font-size: 20px }
+  output span { color: var(--paper); letter-spacing: .08em; font: 600 15px ui-monospace, monospace }
+  #slider { display: block; min-width: 0; width: 100%; margin: 0; cursor: pointer; accent-color: var(--gold); height: 24px }
+  #hint { display: none; text-align: center; color: #c3d4be; margin: 12px 0 0; font-size: 15px }
+  dialog {
+    max-width: min(92vw, 530px); width: 100%; max-height: 88vh; max-height: 88dvh;
+    color: var(--paper); background: #072e29; border: 1px solid #dfb45e75; border-radius: 14px;
+    padding: 0 22px 20px; overflow-y: auto; overscroll-behavior: contain;
+    box-shadow: 0 24px 110px #00140ef2;
+  }
+  dialog::backdrop { background: #001612cb; backdrop-filter: blur(5px) }
+  dialog header { display: flex; align-items: center; justify-content: space-between;
+                  padding: 17px 0 12px; gap: 10px }
+  h1, h2, p { margin: 0 }
+  #close { flex: 0 0 40px; width: 40px }
+  h1 { flex: 1; font-size: 24px; line-height: 1.35 }
+  h2 { font-size: 18px; line-height: 1.4; color: var(--gold); margin-bottom: 5px }
+  dialog p { font-size: 16px; line-height: 1.6; color: #f1e7cf }
+  article { display: grid; grid-template-columns: 28% auto; gap: 16px; align-items: center;
+            padding: 12px 0; border-top: 1px solid #d8b46535 }
+  .stamp { width: 100%; aspect-ratio: 5/6; background-image: var(--sheet);
+           background-repeat: no-repeat; background-size: 300% 100%; background-position: left }
+  .stamp.lake { background-position: center }
+  .stamp.sun { background-position: right }
+  .download { margin-top: 8px; width: 100%; background: var(--gold); color: #052b25; font-weight: bold }
+  .download:hover { background: var(--paper) }
+  .download svg { color: inherit }
+  [hidden] { display: none !important }
+  @media(max-aspect-ratio: 3/5) { #hint { display: block } }
+  @media(max-width: 500px), (max-height: 750px) {
+    button { gap: 4px; padding-inline: 6px; font-size: 15px }
+    button svg { width: 19px; height: 19px }
+    output { font-size: 18px; gap: 8px }
+    output span { font-size: 13px }
+    #playText { display: none }
+  }
+  @media(max-width: 405px), (max-height: 630px) {
+    #soundText { display: none }
+    button { padding-inline: 5px }
+    dialog { padding: 0 14px 14px }
+    article { gap: 10px }
+    dialog p { font-size: 15px }
+    h1 { font-size: 22px }
+    h2 { font-size: 17px }
+  }
+  @media(max-width: 336px), (max-height: 535px) {
+    button { min-width: 34px; gap: 2px; padding-inline: 4px; font-size: 14px }
+    #storyText { display: none }
+    output { font-size: 16px; gap: 4px }
+    output span { font-size: 11px; letter-spacing: 0 }
+  }
+  @media(max-height: 400px) and (orientation: landscape) {
+    main { display: flex; align-items: center; width: auto }
+    #art { width: 74vh; width: 74dvh }
+    .bar { flex-direction: column; height: auto; padding-inline: 9px }
+    #reader { display: grid; width: 170px; grid-template-columns: 1fr 1fr 1fr }
+    #reader .timeline { grid-column: 1 / -1; grid-row: 1 }
+    #controls button { width: 100% }
+    #controls span { display: inline }
+  }
+</style>
+</head>
+<body>
+<main aria-label="পাহাড়ে বিজয়ের আলো, রাঙামাটি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়">
+  <div id="art" role="img" aria-label="দুই বীর মুক্তিযোদ্ধা তাকিয়ে আছেন বিজয় স্মৃতিস্তম্ভের ওপর উড়তে থাকা বাংলাদেশের পতাকার দিকে">
+    <video id="film" muted playsinline loop preload="auto" poster="output/preview.jpg"
+           src="output/Victory-Day-2026.mp4"></video>
+    <img id="fallback" alt="" hidden>
+    <svg id="tribute" viewBox="0 0 1200 1600" aria-hidden="true">
+      <defs>
+        <path id="petal" d="M-1 2 Q-14 -7 -6 -20 Q-2 -26 2 -23 Q12 -23 7 -10 L2 1Z"
+              stroke="#992522" stroke-width="1.3" fill="currentColor"/>
+        <g id="flower">
+          <path d="M-1 0Q-23 -20 -44 -12Q-24 -10 -7 3Q-25 -3 -37 10Q-16 12 0 1Q17 12 39 7Q26 -5 10 -3Q29 -10 38 -20Q13 -20 -1 0Z"
+                fill="#0a5236" stroke="#042f22" stroke-width="2"/>
+          <use href="#petal"/><use href="#petal" transform="rotate(45)"/>
+          <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/>
+          <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/>
+          <use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/>
+          <circle r="11" fill="#f19e22" stroke="#b4321c" stroke-width="3"/>
+          <circle r="6" fill="#ffe893"/>
+        </g>
+      </defs>
+      <g id="gifts"></g>
+      <g id="mark" visibility="hidden">
+        <path d="M0 -360 V-406" stroke="#b72619" stroke-width="17" stroke-linecap="round"/>
+        <path id="bits" stroke="#fff8cb" stroke-width="2" stroke-linecap="round"/>
+        <path d="M-7 -420 H7 L0 -413Z" fill="#af2018"/>
+      </g>
+    </svg>
+  </div>
+  <nav class="bar" id="controls" aria-label="পোস্টারের নিয়ন্ত্রণ">
+    <button id="offer" aria-label="স্মৃতিসৌধে ফুল দিন" title="স্মৃতিসৌধে ফুল দিন">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20C2 20 2 11 2 8Q8 9 12 18Q16 9 22 8C22 11 22 20 12 20ZM8 11Q8 6 12 2Q16 6 16 11"/></svg>
+      <span>ফুল দিন</span>
+    </button>
+    <button id="read" aria-label="৫৫টি রশ্মিতে লুকানো বছর পড়ুন" title="রশ্মিতে লুকানো বছর পড়ুন">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M2 17H22M6 21H18M6 17A6 6 0 0 1 18 17M12 2V6M3 6L6 9M21 6L18 9M1 12L3 13M23 12L21 13"/></svg>
+      <span>৫৫ রশ্মি</span>
+    </button>
+    <button id="story" aria-label="নকশার গল্প ও স্মারক" title="নকশার গল্প ও স্মারক" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20M5 9Q7 8 9 9M15 9Q17 8 19 9M5 13Q7 12 9 13M15 13Q17 12 19 13"/></svg>
+      <span id="storyText">গল্প</span>
+    </button>
+    <button id="sound" aria-label="সুর" aria-pressed="false" title="সুর শুনুন">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/><path id="silent" d="M3 3L21 21" stroke="#ffb56b" stroke-width="2.5"/></svg>
+      <span id="soundText">সুর</span>
+    </button>
+    <button id="toggle" aria-label="চালান" title="চালান">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path id="symbol" d="M6 4L20 12L6 20Z"/></svg>
+      <span id="playText">চালান</span>
+    </button>
+  </nav>
+  <nav class="bar" id="reader" aria-label="রশ্মিতে লেখা বছর" hidden>
+    <button id="prev" aria-label="আগের বছর"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5L8 12L15 19"/></svg></button>
+    <div class="timeline">
+      <output for="slider" aria-live="polite"><b id="year"></b><span id="binary"></span></output>
+      <input type="range" id="slider" min="0" max="54" value="54" step="1" aria-label="রশ্মি বেছে নিন">
+    </div>
+    <button id="next" aria-label="পরের বছর"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5L16 12L9 19"/></svg></button>
+    <button id="exit" aria-label="পোস্টারে ফিরুন"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+  </nav>
+  <p id="hint">পোস্টার ছুঁয়ে স্মৃতিসৌধে ফুল দিন</p>
+</main>
+<dialog id="book" aria-labelledby="bookTitle">
+  <header>
+    <h1 id="bookTitle">পাহাড়ে বিজয়ের আলো</h1>
+    <button id="close" title="ফিরে যান" aria-label="ফিরে যান" autofocus>
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#f6cf80" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg>
+    </button>
+  </header>
+  <article>
+    <div class="stamp" aria-hidden="true"></div>
+    <div><h2>একাত্তরের পতাকা</h2>
+      <p>মুক্তিযুদ্ধের সময় পতাকার লাল বৃত্তে ছিল বাংলাদেশের সোনালি মানচিত্র। এখানে বাতাসের ভাঁজে সেই মানচিত্র ধীরে মিলিয়ে যায়। ফুটে ওঠে আজকের পতাকা।</p>
+    </div>
+  </article>
+  <article>
+    <div class="stamp lake" aria-hidden="true"></div>
+    <div><h2>আমাদের রাঙামাটি</h2>
+      <p>স্মৃতিস্তম্ভের বাঁয়ে কাপ্তাই হ্রদে ভাসছে নৌকা। একটু ওপরে ঝুলন্ত সেতু। পাহাড়ি তাঁতের নকশা দেখে পাড়ে বুনেছি ১৬টি ফুল। সুরের তালে একে একে জ্বলে ওঠে ওরা।</p>
+    </div>
+  </article>
+  <article>
+    <div class="stamp sun" aria-hidden="true"></div>
+    <div><h2>রশ্মিতে লেখা ৫৫ বছর</h2>
+      <p>বাঁয়ের প্রথম রশ্মিতে ১৯৭২, শেষটিতে ২০২৬। সূর্য থেকে বাইরের দিকে পড়ুন। দাগ মানে ১, বিন্দু মানে ০। ‘৫৫ রশ্মি’ চেপে আকাশে আঙুল চালিয়ে দেখুন।</p>
+    </div>
+  </article>
+  <a id="souvenirs" class="download" href="output/keepsakes.jpg" download="Rangamati-16-December-2026.jpg">
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" stroke="#052b25" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3V15M7 10L12 15L17 10M4 15V20H20V15"/></svg>
+    তিনটি স্মারক ডাউনলোড করুন
+  </a>
+</dialog>
+<script src="output/rays.js"></script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const film = get('film'), art = get('art'), fallback = get('fallback');
+const book = get('book'), reader = get('reader'), sound = get('sound');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bn = value => String(value).replace(/[0-9]/g, n => '০১২৩৪৫৬৭৮৯'[n]);
+let failed = false, playing = false, wanted = !reduce;
+let selected = 54, flowerCount = 0, resume = false;
+
+function state(on) {
+  playing = on;
+  const label = on ? 'থামান' : 'চালান';
+  get('symbol').setAttribute('d', on ? 'M8 4V20M16 4V20' : 'M6 4L20 12L6 20Z');
+  get('playText').textContent = label;
+  get('toggle').setAttribute('aria-label', label);
+  get('toggle').title = label;
+}
+
+function playback(on) {
+  wanted = on;
+  if (failed) {
+    fallback.src = on ? 'output/motion.gif' : film.poster;
+    state(on);
+  } else if (on) {
+    film.play().catch(() => {
+      if (!failed && wanted && film.paused) { wanted = false; state(false) }
+    });
+  } else {
+    film.pause();
+    state(false);
+  }
+}
+
+function reflectSound() {
+  sound.setAttribute('aria-pressed', String(!film.muted));
+  sound.title = film.muted ? 'সুর শুনুন' : 'সুর বন্ধ করুন';
+}
+sound.onclick = () => {
+  if (failed) return;
+  film.muted = !film.muted;
+  reflectSound();
+  if (!film.muted && !playing) playback(true);
+};
+
+function useFallback() {
+  if (failed) return;
+  failed = true;
+  film.hidden = true;
+  fallback.hidden = false;
+  sound.hidden = true; // The local GIF is silent.
+  playback(wanted);
+}
+film.addEventListener('error', useFallback);
+film.addEventListener('play', () => { if (!failed && wanted) state(true) });
+film.addEventListener('pause', () => { if (!failed && film.paused) state(false) });
+film.addEventListener('volumechange', reflectSound);
+if (film.error) useFallback();
+else if (!reduce) playback(true);
+get('toggle').onclick = () => playback(!playing);
+
+// The stamp sheet is local in both the repository and the single-file edition.
+get('story').onclick = () => {
+  resume = wanted;
+  playback(false);
+  book.style.setProperty('--sheet', 'url("' + get('souvenirs').href + '")');
+  book.showModal();
+  book.scrollTop = 0;
+};
+get('close').onclick = () => book.close();
+book.addEventListener('close', () => {
+  get('story').focus({preventScroll:true});
+  if (resume) playback(true);
+});
+book.addEventListener('click', e => {
+  if (e.target !== book) return;
+  const r = book.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) book.close();
+});
+
+// A click sends a blossom to a distinct spot on the memorial steps.
+function offer(x = 600, y = 1460) {
+  const gifts = get('gifts');
+  const n = flowerCount++;
+  const slot = (n * 7 + 8) % 16;
+  const endX = 315 + slot * 24;
+  const endY = 1323 - Math.abs(endX - 548) * (endX < 548 ? 0.148 : 0.084);
+  const bloom = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  bloom.setAttribute('href', '#flower');
+  bloom.style.color = ['#ee2820', '#fff3ce', '#fd9e26'][n % 3];
+  gifts.append(bloom);
+  while (gifts.children.length > 16) gifts.firstElementChild.remove();
+  const start = performance.now();
+  function flutter(clock) {
+    const u = reduce ? 1 : Math.min(1, Math.max(0, (clock - start) / 1650));
+    const p = u * u * (3 - 2 * u), arc = Math.sin(Math.PI * p);
+    const cx = x + (endX - x) * p + 65 * Math.sin(2 * Math.PI * p) * arc;
+    const cy = y + (endY - y) * p - Math.min(220, y * .66) * arc;
+    const angle = 210 * p + 30 * Math.sin(p * Math.PI * 3) + n * 25;
+    const size = .59 + .65 * arc;
+    bloom.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') scale(' + size +
+      ' ' + size * (.69 + .31 * arc) + ') rotate(' + angle + ')');
+    if (u < 1 && bloom.isConnected) requestAnimationFrame(flutter);
+  }
+  flutter(start);
+}
+get('offer').onclick = () => offer();
+
+// Read the measured ink contrasts from the 3600 x 4800 print. A bar
+// darkens both sides of a ray. A dot leaves paper at those two positions.
+const rows = typeof readings === 'undefined' ? [] : readings.rows;
+const available = rows.length === 55 && rows.every(row => row.length === 11);
+get('read').hidden = !available;
+function select(index) {
+  selected = Math.max(0, Math.min(rows.length - 1, Math.round(index)));
+  const bits = rows[selected].map(v => v > readings.threshold ? '1' : '0').join('');
+  const year = bn(parseInt(bits, 2));
+  get('year').textContent = year;
+  get('binary').textContent = bits;
+  get('slider').value = selected;
+  get('slider').setAttribute('aria-valuetext', year);
+  get('prev').disabled = selected === 0;
+  get('next').disabled = selected === rows.length - 1;
+  const angle = -73 + 146 * selected / 54;
+  get('mark').setAttribute('transform', 'translate(600 824) rotate(' + angle + ')');
+  get('bits').setAttribute('d', Array.from(bits, (v, j) =>
+    'M' + (v === '1' ? -4.2 : -.1) + ' ' + (-364 - 3.9*j) + 'h' + (v === '1' ? 8.4 : .2)).join(' '));
+}
+
+function explore(on) {
+  if (!available) return;
+  get('controls').hidden = on;
+  reader.hidden = !on;
+  get('mark').setAttribute('visibility', on ? 'visible' : 'hidden');
+  art.classList.toggle('exploring', on);
+  get('hint').textContent = on ? 'রশ্মি ছুঁয়ে পড়ুন। দাগ মানে ১, বিন্দু মানে ০।' : 'পোস্টার ছুঁয়ে স্মৃতিসৌধে ফুল দিন';
+  if (on) {
+    resume = wanted;
+    playback(false);
+    // Use the still composition for the reader, free of moving glints.
+    fallback.src = film.poster;
+    fallback.hidden = false;
+    film.hidden = true;
+    select(selected);
+  } else {
+    film.hidden = failed;
+    fallback.hidden = !failed;
+    if (resume) playback(true);
+  }
+  get(on ? 'slider' : 'read').focus({preventScroll:true});
+}
+get('read').onclick = () => explore(true);
+get('exit').onclick = () => explore(false);
+get('prev').onclick = () => select(selected - 1);
+get('next').onclick = () => select(selected + 1);
+get('slider').oninput = e => select(Number(e.currentTarget.value));
+
+function point(e) {
+  const b = art.getBoundingClientRect();
+  return [(e.clientX - b.left) * 1200 / b.width, (e.clientY - b.top) * 1600 / b.height];
+}
+function pick(e) {
+  const [x, y] = point(e);
+  const a = Math.atan2(x - 600, 824 - y) * 180 / Math.PI;
+  if (y < 820) select((a + 73) * 54 / 146);
+}
+art.onpointerdown = e => {
+  if (!reader.hidden) {
+    art.setPointerCapture(e.pointerId);
+    pick(e);
+  }
+};
+art.onpointermove = e => { if (!reader.hidden && e.buttons) pick(e) };
+art.onclick = e => { if (reader.hidden) offer(...point(e)) };
+document.addEventListener('keydown', e => {
+  if (reader.hidden) return;
+  if (e.key === 'Escape') explore(false);
+  if (['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+    e.preventDefault();
+    select({ArrowLeft:selected-1, ArrowRight:selected+1, Home:0, End:54}[e.key]);
+  }
+});
+</script>
+</body>
+</html>
